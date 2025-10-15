@@ -1,6 +1,10 @@
 const express = require("express");
+const cors = require("cors");
 const app = express();
 const port = 6001;
+
+// Enable CORS for all routes
+app.use(cors());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
@@ -62,12 +66,25 @@ app.post("/send-message", (req, res) => {
     });
   }
 
-  chat.push({ username, message, timestamp: new Date().toISOString() });
+  const messageId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const timestamp = Date.now();
+  
+  chat.push({ 
+    id: messageId,
+    user: username, 
+    text: message, 
+    ts: timestamp 
+  });
   return res.json({ success: true, message: "message sent" });
 });
 
 app.get("/chat", (req, res) => {
   return res.json({ success: true, data: chat, message: "chat fetched" });
+});
+
+// Add the missing /users endpoint
+app.get("/users", (req, res) => {
+  return res.json({ success: true, data: registeredUsers, message: "users fetched" });
 });
 
 // TODO: POST /join
