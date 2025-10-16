@@ -13,36 +13,30 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useUsers, registerUsername } from "@/hooks/use-chat-archive";
+import { useRegister } from "@/hooks/use-register";
 import { cn } from "@/lib/utils";
 
 export default function RegisterForm() {
   const router = useRouter();
-  const { users, loading: usersLoading } = useUsers();
+  const { user, registerUsername, error } = useRegister();
   const [value, setValue] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const isTaken = useMemo(() => {
-    const lower = value.trim().toLowerCase();
-    return lower.length > 0 && users.some((u) => u.toLowerCase() === lower);
-  }, [users, value]);
 
-  const onSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    try {
       const username = value.trim();
-      if (!username) {
-        setError("Please enter a username.");
+      await registerUsername(username);
+      
+      if (error) {
+        console.error("error while registering user", error);
         return;
       }
-      const result = registerUsername(username);
-      if (result.ok) {
-        router.replace("/chat");
-      } else {
-        setError(result.error || "Unable to register.");
-      }
-    },
-    [value, router]
-  );
+
+      router.push("/chat");
+    } catch (e) {
+      console.error("error while registering user", e);
+    }
+  };
 
   return (
     <Card className="bg-card text-card-foreground">
@@ -56,13 +50,8 @@ export default function RegisterForm() {
             value={value}
             onChange={(e) => {
               setValue(e.target.value);
-              if (error) setError(null);
             }}
             placeholder="Choose a username"
-            aria-invalid={!!error || isTaken}
-            aria-describedby={
-              isTaken ? "username-taken" : error ? "username-error" : undefined
-            }
             className={cn("flex-1")}
             maxLength={24}
             autoFocus
@@ -71,32 +60,6 @@ export default function RegisterForm() {
             Enter
           </Button>
         </form>
-        {isTaken ? (
-          <p
-            id="username-taken"
-            role="status"
-            className="mt-2 text-sm text-destructive"
-          >
-            Username is already taken.
-          </p>
-        ) : error ? (
-          <p
-            id="username-error"
-            role="status"
-            className="mt-2 text-sm text-destructive"
-          >
-            {error}
-          </p>
-        ) : null}
-        {users.length > 0 ? (
-          <p className="mt-3 text-xs text-muted-foreground">
-            Current users: {users.join(", ")}
-          </p>
-        ) : (
-          <p className="mt-3 text-xs text-muted-foreground">
-            Be the first to join!
-          </p>
-        )}
       </CardContent>
     </Card>
   );

@@ -3,12 +3,7 @@
 import type React from "react";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  useUsers,
-  sendMessage,
-  getCurrentUsername,
-  leaveChat,
-} from "@/hooks/use-chat-archive";
+import { useChat } from "@/hooks/use-chat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
@@ -27,17 +22,17 @@ function useAutoRedirectIfNoUser() {
 export default function ChatRoom() {
   useAutoRedirectIfNoUser();
   const router = useRouter();
-  // const { users, messages, loading: usersLoading, error: usersError } = useUsers();
+  // const { users, messages } = useUsers();
   const [text, setText] = useState("");
   const scrollerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollTop = el.scrollHeight;
-  }, [messages]);
+  // useEffect(() => {
+  //   const el = scrollerRef.current;
+  //   if (!el) return;
+  //   el.scrollTop = el.scrollHeight;
+  // }, [messages]);
 
-  const me = useMemo(() => getCurrentUsername(), []);
+  // const me = useMemo(() => getCurrentUsername(), []);
 
   const onSend = (e: React.FormEvent) => {
     e.preventDefault();
