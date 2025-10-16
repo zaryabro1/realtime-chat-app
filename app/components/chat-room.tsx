@@ -9,53 +9,26 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-function useAutoRedirectIfNoUser() {
-  const router = useRouter();
-  useEffect(() => {
-    const username = getCurrentUsername();
-    if (!username) {
-      router.replace("/register");
-    }
-  }, [router]);
-}
-
 export default function ChatRoom() {
-  useAutoRedirectIfNoUser();
   const router = useRouter();
-  // const { users, messages } = useUsers();
   const [text, setText] = useState("");
-  const scrollerRef = useRef<HTMLDivElement>(null);
-
-  // useEffect(() => {
-  //   const el = scrollerRef.current;
-  //   if (!el) return;
-  //   el.scrollTop = el.scrollHeight;
-  // }, [messages]);
-
-  // const me = useMemo(() => getCurrentUsername(), []);
+  const [users, setUsers] = useState([]);
+  const [messages, setMessages] = useState([]);
 
   const onSend = (e: React.FormEvent) => {
     e.preventDefault();
-    const val = text.trim();
-    if (!val) return;
-    sendMessage(val);
-    setText("");
+    // Impmlement here...
   };
 
   const onLeave = () => {
-    leaveChat();
-    router.replace("/register");
+    // Impmlement here...
   };
-
-  console.error("users:");
-  console.log(users);
 
   return (
     <div className="flex min-h-screen">
       {/* Sidebar: members list */}
       <aside
         className="w-64 shrink-0 border-r border-border bg-card text-card-foreground"
-        aria-label="Chat members"
       >
         <div className="flex items-center justify-between px-4 py-4">
           <h2 className="text-sm font-semibold">Members</h2>
@@ -81,7 +54,6 @@ export default function ChatRoom() {
                     {u.slice(0, 2).toUpperCase()}
                   </div>
                   <span
-                    aria-label="active"
                     className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-card bg-chart-2"
                   />
                 </div>
@@ -115,7 +87,6 @@ export default function ChatRoom() {
           <h1 className="text-pretty text-lg font-semibold">Public Chat</h1>
           <div className="flex items-center gap-2">
             <span
-              aria-label="online users"
               className="text-sm text-muted-foreground"
             >
               {users.length} online
@@ -129,10 +100,8 @@ export default function ChatRoom() {
         {/* Messages list */}
         <div className="flex min-h-0 flex-1 flex-col bg-background">
           <div
-            ref={scrollerRef}
             className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
             role="log"
-            aria-live="polite"
           >
             {messages.length === 0 ? (
               <p className="text-sm text-muted-foreground">
@@ -196,7 +165,6 @@ export default function ChatRoom() {
               onChange={(e) => setText(e.target.value)}
               placeholder="Type a message..."
               maxLength={500}
-              aria-label="Message"
             />
             <Button type="submit">Send</Button>
           </form>
