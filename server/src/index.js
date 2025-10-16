@@ -1,7 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const app = express();
-const port = 6001;
+const { Server } = require("socket.io");
+const port = 6002;
 
 // Enable CORS for all routes
 app.use(cors());
@@ -10,6 +11,27 @@ app.use(express.json());
 
 const chat = [];
 const registeredUsers = [];
+
+//Socket.io server
+const io = new Server(8899, { cors: { origin: "*" } });
+io.on("connection", (socket) => {
+  console.log("a user connectedx");
+
+  socket.on("send-message", (messageBody) => {
+    console.log("message:", messageBody);
+    const messageId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const timestamp = Date.now();
+    const newMessage = { 
+      id: messageId,
+      user: messageBody.username, 
+      text: messageBody.message, 
+      ts: timestamp 
+    }
+    chat.push(newMessage);
+    
+    socket.broadcast.emit("receive-message", newMessage);
+  });
+});
 
 // respond with "hello world" when a GET request is made to the homepage
 app.get("/hello", (req, res) => {

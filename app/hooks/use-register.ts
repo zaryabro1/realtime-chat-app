@@ -1,21 +1,27 @@
 import { registerUser } from "@/services/register-user";
-import { register } from "module";
 import { useState } from "react";
-
+import {toast} from 'react-toastify';
 export const useRegister = () => {
-  const [user, setUser] = useState<string>("");
+  const [data, setData] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const registerUsername = async (username: string) => {
     localStorage.setItem("username", username);
-    setUser(username);
     try {
+      setLoading(true);
       const userRegisterd = await registerUser({ username });
-      return userRegisterd;
-    } catch (e: any) {
-      setError("Error occured:" + e);
+      return userRegisterd.data;
+    } catch (error: any) {
+      error = JSON.parse(error.message)
+      toast.error(error.message);
+      setError(error.message);
+      setLoading(false);
+      throw error;
     }
   };
 
-  return { user, error, registerUsername };
+  return { user: data, registerUsername, error, setError, loading, setLoading };
 };
+
+

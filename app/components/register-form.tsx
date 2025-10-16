@@ -3,6 +3,7 @@
 import type React from "react";
 
 import { useCallback, useMemo, useState } from "react";
+
 import { useRouter } from "next/navigation";
 import {
   Card,
@@ -15,27 +16,27 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRegister } from "@/hooks/use-register";
 import { cn } from "@/lib/utils";
-
+import { toast } from 'react-toastify';
+import { Loader2 } from "lucide-react";
 export default function RegisterForm() {
   const router = useRouter();
-  const { user, registerUsername, error } = useRegister();
+  const { user, registerUsername, error, setError, loading, setLoading } = useRegister();
   const [value, setValue] = useState("");
+  
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    try {
-      const username = value.trim();
-      await registerUsername(username);
+   
+    const username = value.trim();
       
-      if (error) {
-        console.error("error while registering user", error);
-        return;
-      }
-
+    await registerUsername(username);
+    console.log("error:", error);
+    if (error == null){
+      setLoading(false);
       router.push("/chat");
-    } catch (e) {
-      console.error("error while registering user", e);
     }
+      
+      
   };
 
   return (
@@ -45,19 +46,23 @@ export default function RegisterForm() {
         <CardDescription>Pick a unique username to continue</CardDescription>
       </CardHeader>
       <CardContent>
+        {error && <p className="text-red-500">{error}</p>}
         <form onSubmit={onSubmit} className="flex items-center gap-2">
           <Input
             value={value}
             onChange={(e) => {
               setValue(e.target.value);
+              setError(null);
             }}
             placeholder="Choose a username"
             className={cn("flex-1")}
             maxLength={24}
             autoFocus
           />
-          <Button type="submit" variant="default" className="shrink-0">
-            Enter
+          <Button disabled={loading} type="submit" variant="default" className="shrink-0">
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : "Enter"}
           </Button>
         </form>
       </CardContent>

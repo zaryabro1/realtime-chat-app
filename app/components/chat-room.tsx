@@ -8,25 +8,40 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { io } from "socket.io-client";
+
+const socket = io("http://localhost:8899");
 
 export default function ChatRoom() {
+  const {  currentUsername, setMessages, messages, users, text, setText, error, loading, sendMessage } = useChat();
   const router = useRouter();
-  const [text, setText] = useState("");
-  const [users, setUsers] = useState([]);
-  const [messages, setMessages] = useState([]);
+  
+  
+    socket.on("receive-message", (message) => {
+      console.log("message received:", message);
+      setMessages([...messages, message]);
+    });
+  
 
   const onSend = (e: React.FormEvent) => {
     e.preventDefault();
-    // Impmlement here...
+    setMessages([...messages, { id: Date.now(), user: currentUsername, text: text, ts: Date.now() }]);
+    // sendMessage(text, currentUsername);
+    socket.emit("send-message", { username: currentUsername, message: text });
+    setText("");
   };
 
   const onLeave = () => {
     // Impmlement here...
   };
-
+console.log("messages:");
+console.log(messages);
   return (
     <div className="flex min-h-screen">
-      {/* Sidebar: members list */}
+      {loading ? <p className="text-muted-foreground">Loading...</p> : (
+        <>
+        {/* Sidebar: members list */}
+      {error && <p className="text-red-500">{error}</p>}
       <aside
         className="w-64 shrink-0 border-r border-border bg-card text-card-foreground"
       >
@@ -38,7 +53,7 @@ export default function ChatRoom() {
         </div>
         <ul className="flex flex-col gap-1 px-2 pb-4" role="list">
           {users.map((u) => {
-            const isMe = u === me;
+            const isMe = u === currentUsername;
             return (
               <li
                 key={u}
@@ -84,7 +99,7 @@ export default function ChatRoom() {
       <section className="flex flex-1 flex-col">
         {/* Header */}
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
-          <h1 className="text-pretty text-lg font-semibold">Public Chat</h1>
+          <h1 className="text-pretty text-lg font-semibold">Public Chat (Username: {currentUsername})</h1>
           <div className="flex items-center gap-2">
             <span
               className="text-sm text-muted-foreground"
@@ -110,7 +125,7 @@ export default function ChatRoom() {
             ) : (
               <ul className="flex flex-col gap-3">
                 {messages.map((m) => {
-                  const isMe = m.user === me;
+                  const isMe = m.user === currentUsername;
                   return (
                     <li
                       key={m.id}
@@ -170,6 +185,8 @@ export default function ChatRoom() {
           </form>
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }

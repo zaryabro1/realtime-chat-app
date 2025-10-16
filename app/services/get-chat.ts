@@ -1,6 +1,11 @@
+"use server";
 import { axiosInstance } from "@/utils/axios-instance";
 
 export const getChat = async () => {
-  const response = await axiosInstance.get("/chat");
-  return response.data.data; // Extract the data array from the response
+  try {
+    const response = await axiosInstance.get("/chat");
+    return response.data.data;
+  } catch (error: any) {
+    throw new Error(JSON.stringify(error.response.data));
+  }
 };

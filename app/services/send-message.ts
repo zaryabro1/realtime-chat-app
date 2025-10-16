@@ -8,9 +8,13 @@ interface ISendMessageResponseBody {
   message: string;
 }
 
-export const sendMessage = async (
+export const sendMessageRequest = async (
   message: ISendMessageRequestBody
 ): Promise<ISendMessageResponseBody> => {
-  const response = await axiosInstance.post("/send-message", { ...message });
-  return response.data.data; // Extract the data array from the response
+  try {
+    const response = await axiosInstance.post("/send-message", { ...message });
+    return response.data;
+  } catch (error: any) {
+    throw new Error(JSON.stringify(error.response.data));
+  }
 };
